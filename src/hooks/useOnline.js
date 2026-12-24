@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase, rpc, game } from '../services/supabase.js';
+import { useSpeed } from './useSpeed.js';
 
 export function useSession() {
   const [session, setSession] = useState(undefined);
@@ -57,6 +58,7 @@ export function useOnlineGame(matchId, userId, squad) {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const busy = useRef(false);
+  const { times } = useSpeed();
 
   const accept = useCallback((next) => {
     setRow((old) => (!old || next.match_id !== old.match_id || next.version >= old.version ? next : old));
@@ -116,14 +118,14 @@ export function useOnlineGame(matchId, userId, squad) {
     // One player normally does the asking; the others are a slower backup.
     const first = view.seats.findIndex((s, i) => !auto(i));
     const trickJustEnded = !view.trick.length && view.completedTricks.length;
-    const delay = (trickJustEnded ? 1700 : 700) + (first === view.seat ? 0 : 3000);
+    const delay = (trickJustEnded ? times.collect + 200 : times.bot) + (first === view.seat ? 0 : 3000);
     const timer = setTimeout(async () => {
       await game({ type: 'tick', matchId }).catch((e) => setError(e.message));
       await load();
       setRetry((n) => n + 1);
     }, delay);
     return () => clearTimeout(timer);
-  }, [view, squad, retry, matchId, load]);
+  }, [view, squad, retry, matchId, load, times]);
 
   return { view, send, connected, error };
 }

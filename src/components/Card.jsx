@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { suitOf, SUIT_INFO } from '../game/deck/deck.js';
 
-export default function Card({ card, small, dim, selected, onClick, onSwipeUp }) {
+export default function Card({ card, small, dim, selected, live, fan, onClick, onSwipeUp }) {
   const [drag, setDrag] = useState(0);
   const start = useRef(null);
   const moved = useRef(false);
@@ -30,16 +30,19 @@ export default function Card({ card, small, dim, selected, onClick, onSwipeUp })
   const suit = suitOf(card);
   const rank = card.slice(0, -1);
   const { symbol, name } = SUIT_INFO[suit];
-  const className = ['card', 'HD'.includes(suit) && 'red', small && 'small', dim && 'dim', selected && 'selected']
+  const className = ['card', small && 'small', dim && 'dim', live && 'live', selected && 'selected']
     .filter(Boolean)
     .join(' ');
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag className={className} onClick={onClick && ((e) => (e.detail === 0 || !moved.current) && onClick())}
-      style={drag ? { translate: `0 ${drag}px`, zIndex: 5, position: 'relative' } : undefined}
+      style={{ ...fan, ...(drag && { translate: `0 ${drag}px`, zIndex: 5 }) }}
       {...swipe} aria-label={`${rank} of ${name}s`}>
-      <b>{rank}</b>
-      <span>{symbol}</span>
+      <span className="corner">
+        <b>{rank}</b>
+        <i>{symbol}</i>
+      </span>
+      <span className="pip">{symbol}</span>
     </Tag>
   );
 }

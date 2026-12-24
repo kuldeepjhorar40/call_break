@@ -10,7 +10,7 @@ const fail = (message) => {
   throw new GameError(message);
 };
 
-export const BOT_DELAY_MS = 600;
+export const BOT_DELAY_MS = 100;
 
 function buildViews(state) {
   const seats = state.seats.map(({ userId, name, avatar }) => ({ userId, name, avatar, bot: !userId }));

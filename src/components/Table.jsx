@@ -2,8 +2,21 @@ import { useEffect, useState } from 'react';
 import Card from './Card.jsx';
 import Panel, { suitLabel } from './Panels.jsx';
 import Results from './Results.jsx';
+import { useSpeed, SPEEDS } from '../hooks/useSpeed.js';
+import { useTableSounds } from '../hooks/useTableSounds.js';
+import { useMute } from '../audio/sound.js';
 import { formatScore } from '../game/scoring/scoring.js';
 import { rankValue, suitOf } from '../game/deck/deck.js';
+
+// Hand as one or two fanned rows; the angle and drop grow away from the middle.
+const fanRows = (cards) => {
+  const cut = cards.length > 7 ? Math.ceil(cards.length / 2) : cards.length;
+  return [cards.slice(0, cut), cards.slice(cut)].filter((row) => row.length);
+};
+const fanStyle = (i, count) => {
+  const offset = i - (count - 1) / 2;
+  return { '--angle': `${offset * 4}deg`, '--drop': `${offset * offset * 1.4}px` };
+};
 
 const PLACES = ['bottom', 'left', 'top', 'right']; // clockwise from me
 const order = 'SHCD';
@@ -12,10 +25,14 @@ const sortHand = (hand) =>
 
 export default function Table({ view, seats, onAction, onExit, resultButtons, banner }) {
   const [selected, setSelected] = useState(null);
+  const speed = useSpeed();
+  const { collect, hold, fly } = speed.times;
   const [showResults, setShowResults] = useState(false);
   const tricks = view.completedTricks.length;
   const [settled, setSettled] = useState(tricks); // tricks already collected on screen
   const collecting = tricks > settled && view.trick.length === 0;
+  const [muted, toggleMute] = useMute();
+  useTableSounds(view, hold);
   const names = seats.map((s) => s.name);
   const place = (seat) => PLACES[(seat - view.seat + 4) % 4];
   const playable = new Set(view.phase === 'playing' ? view.legalActions.map((a) => a.card) : []);
@@ -23,13 +40,13 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
   useEffect(() => {
     setSelected(null);
     if (view.phase !== 'complete') return setShowResults(false);
-    const timer = setTimeout(() => setShowResults(true), 1900); // let the last trick be seen
+    const timer = setTimeout(() => setShowResults(true), collect + 400); // let the last trick be seen
     return () => clearTimeout(timer);
   }, [view.phase, view.roundNumber, view.turn]);
 
   useEffect(() => {
     if (!collecting) return setSettled(tricks);
-    const timer = setTimeout(() => setSettled(tricks), 1500);
+    const timer = setTimeout(() => setSettled(tricks), collect);
     return () => clearTimeout(timer);
   }, [tricks, collecting]);
 
@@ -58,7 +75,19 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
       </header>
       {banner && <div className="banner">{banner}</div>}
 
-      <section className="felt">
+      <div className="speeds" role="group" aria-label="Game speed">
+        {Object.entries(SPEEDS).map(([key, s]) => (
+          <button key={key} className={speed.name === key ? 'gold' : ''} aria-pressed={speed.name === key}
+            onClick={() => speed.setSpeed(key)}>
+            {s.label}
+          </button>
+        ))}
+        <button onClick={toggleMute} aria-pressed={muted} aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}>
+          {muted ? '🔇' : '🔊'}
+        </button>
+      </div>
+
+      <section className="felt" style={{ '--hold': `${hold}ms`, '--fly': `${fly}ms`, '--arrive': `${Math.min(fly, 500) * 0.7}ms` }}>
         {seats.map((p, s) => (
           <div key={s} className={`seat ${place(s)} ${view.turn === s ? 'turn' : ''}`}>
             <div>
@@ -82,7 +111,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
           </div>
         ))}
         {onTable.map((p) => (
-          <div key={p.card} className={`played at-${place(p.seat)} ${previous ? `fly to-${place(previous.winner)}` : ''}`}>
+          <div key={p.card} className={`played at-${place(p.seat)} ${previous ? `fly to-${place(previous.winner)} ${p.seat === previous.winner ? 'winner' : ''}` : ''}`}>
             <Card card={p.card} small />
           </div>
         ))}
@@ -101,15 +130,21 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
         </div>
       )}
       <section className="hand">
-        {sortHand(view.hand).map((card) => (
-          <Card
-            key={card}
-            card={card}
-            selected={selected === card}
-            dim={view.phase === 'playing' && view.turn === view.seat && !playable.has(card)}
-            onClick={() => tap(card)}
-            onSwipeUp={() => play(card)}
-          />
+        {fanRows(sortHand(view.hand)).map((row, r) => (
+          <div key={r} className="fan">
+            {row.map((card, i) => (
+              <Card
+                key={card}
+                card={card}
+                fan={fanStyle(i, row.length)}
+                selected={selected === card}
+                dim={view.phase === 'playing' && view.turn === view.seat && !playable.has(card)}
+                live={view.turn === view.seat && playable.has(card)}
+                onClick={() => tap(card)}
+                onSwipeUp={() => play(card)}
+              />
+            ))}
+          </div>
         ))}
       </section>
 
