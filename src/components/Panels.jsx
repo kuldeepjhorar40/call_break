@@ -10,7 +10,7 @@ export default function Panel({ view, onAction, names }) {
   const waiting = (text) => <div className="panel muted">{text}</div>;
 
   if (view.phase === 'playing') {
-    return waiting(view.turn === view.seat ? 'Your turn: tap a card, then tap again to play' : `${names[view.turn]} is playing…`);
+    return waiting(view.turn === view.seat ? 'Your turn: swipe a card up, or tap it twice' : `${names[view.turn]} is playing…`);
   }
   if (view.phase === 'complete') return null;
 

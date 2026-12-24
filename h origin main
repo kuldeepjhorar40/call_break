@@ -1,0 +1,75 @@
+warning: in the working copy of '.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'HOSTING.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/sync.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/ai/bot.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Card.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Panels.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Results.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Table.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/bidding/finalBidding.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/bidding/firstAuction.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/dealer/rotation.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/dealing/dealing.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/deck/deck.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/match.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/round.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/scoring/scoring.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/seats.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/trump/trump.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/validation/legalMoves.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/game/view.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/hooks/useOnline.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/Auth.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/Lobby.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/Offline.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/Online.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/OnlineMatch.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/server/gameService.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/services/supabase.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/styles/app.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/tests/bidding.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/tests/dealing.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/tests/match.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/tests/online.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/tests/play.test.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/config.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/ai/bot.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/bidding/finalBidding.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/bidding/firstAuction.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/dealer/rotation.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/dealing/dealing.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/deck/deck.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/match.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/round.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/scoring/scoring.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/seats.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/trump/trump.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/validation/legalMoves.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/game/view.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/_shared/server/gameService.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/functions/game/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/migrations/001_init.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests-db/run.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests-db/security.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests-db/stub.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'vite.config.js', LF will be replaced by CRLF the next time Git touches it
+ .env.example                                       |  5 [32m+[m[31m--[m
+ src/components/Card.jsx                            | 32 [32m+++++++++++++++[m[31m--[m
+ src/components/Panels.jsx                          |  2 [32m+[m[31m-[m
+ src/components/Table.jsx                           | 40 [32m+++++++++++++++++[m[31m-----[m
+ src/game/bidding/finalBidding.js                   |  3 [32m++[m
+ src/game/round.js                                  |  8 [32m++[m[31m---[m
+ src/hooks/useOnline.js                             |  2 [32m+[m[31m-[m
+ src/pages/Auth.jsx                                 |  2 [32m+[m[31m-[m
+ src/pages/Offline.jsx                              |  2 [32m+[m[31m-[m
+ src/styles/app.css                                 | 12 [32m+++++[m[31m--[m
+ src/tests/bidding.test.js                          | 10 [32m++++++[m
+ .../functions/_shared/game/bidding/finalBidding.js |  3 [32m++[m
+ supabase/functions/_shared/game/round.js           |  8 [32m++[m[31m---[m
+ 13 files changed, 102 insertions(+), 27 deletions(-)

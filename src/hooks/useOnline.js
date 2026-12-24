@@ -116,7 +116,7 @@ export function useOnlineGame(matchId, userId, squad) {
     // One player normally does the asking; the others are a slower backup.
     const first = view.seats.findIndex((s, i) => !auto(i));
     const trickJustEnded = !view.trick.length && view.completedTricks.length;
-    const delay = (trickJustEnded ? 1300 : 700) + (first === view.seat ? 0 : 3000);
+    const delay = (trickJustEnded ? 1700 : 700) + (first === view.seat ? 0 : 3000);
     const timer = setTimeout(async () => {
       await game({ type: 'tick', matchId }).catch((e) => setError(e.message));
       await load();

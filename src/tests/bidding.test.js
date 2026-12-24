@@ -72,6 +72,16 @@ test('final bid ranges: keep or raise, never lower', () => {
   assert.ok(!isValidFinalBid(null, 14));
 });
 
+test('only the first-auction winner is held to their bid; outbid players may bid 2-13', () => {
+  let r = createRound(3);
+  r = applyAction(r, 0, bid(5));
+  r = applyAction(r, 1, bid(6));
+  for (const s of [2, 3, 0]) r = applyAction(r, s, pass);
+  r = applyAction(r, 1, { type: 'chooseTrump', suit: 'H' });
+  assert.throws(() => applyAction(r, 1, fin(5)), /between 6 and 13/);
+  assert.equal(applyAction(r, 0, fin(2)).finalBids[0], 2); // bid 5 earlier, was outbid
+});
+
 test('a locked final bid cannot be changed', () => {
   let r = createRound(0);
   for (const s of [1, 2, 3, 0]) r = applyAction(r, s, pass);

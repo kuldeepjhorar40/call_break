@@ -4,7 +4,7 @@
 import { createDeck, shuffle, SUITS } from './deck/deck.js';
 import { dealFirstFive, dealRemaining } from './dealing/dealing.js';
 import { createAuction, auctionAction, minNextBid, MAX_BID } from './bidding/firstAuction.js';
-import { finalBidRange, isValidFinalBid } from './bidding/finalBidding.js';
+import { finalBidFloor, finalBidRange, isValidFinalBid } from './bidding/finalBidding.js';
 import { DEFAULT_TRUMP, isSuit, findSpecialBidder } from './trump/trump.js';
 import { legalCards, trickWinner } from './validation/legalMoves.js';
 import { scoreRound } from './scoring/scoring.js';
@@ -79,8 +79,8 @@ const handlers = {
   'final-bid'(state, seat, action) {
     requireType(action, 'finalBid');
     if (state.finalBids[seat] !== null) throw new Error('Final bid is already locked');
-    if (!isValidFinalBid(state.auction.firstBids[seat], action.amount)) {
-      const { min, max } = finalBidRange(state.auction.firstBids[seat]);
+    if (!isValidFinalBid(finalBidFloor(state.auction, seat), action.amount)) {
+      const { min, max } = finalBidRange(finalBidFloor(state.auction, seat));
       throw new Error(`Final bid must be between ${min} and ${max}`);
     }
     state.finalBids[seat] = action.amount;
@@ -153,7 +153,7 @@ export function legalActions(state, seat) {
   if (state.phase === 'trump-select' && mine) return SUITS.map((suit) => ({ type: 'chooseTrump', suit }));
   if (state.phase === 'special-trump' && mine) return SUITS.map((suit) => ({ type: 'chooseSpecialTrump', suit }));
   if (state.phase === 'final-bid' && state.finalBids[seat] === null) {
-    const { min, max } = finalBidRange(state.auction.firstBids[seat]);
+    const { min, max } = finalBidRange(finalBidFloor(state.auction, seat));
     return Array.from({ length: max - min + 1 }, (_, i) => ({ type: 'finalBid', amount: min + i }));
   }
   if (state.phase === 'playing' && mine) {

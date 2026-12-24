@@ -13,6 +13,9 @@ const sortHand = (hand) =>
 export default function Table({ view, seats, onAction, onExit, resultButtons, banner }) {
   const [selected, setSelected] = useState(null);
   const [showResults, setShowResults] = useState(false);
+  const tricks = view.completedTricks.length;
+  const [settled, setSettled] = useState(tricks); // tricks already collected on screen
+  const collecting = tricks > settled && view.trick.length === 0;
   const names = seats.map((s) => s.name);
   const place = (seat) => PLACES[(seat - view.seat + 4) % 4];
   const playable = new Set(view.phase === 'playing' ? view.legalActions.map((a) => a.card) : []);
@@ -20,18 +23,29 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
   useEffect(() => {
     setSelected(null);
     if (view.phase !== 'complete') return setShowResults(false);
-    const timer = setTimeout(() => setShowResults(true), 1400); // let the last trick be seen
+    const timer = setTimeout(() => setShowResults(true), 1900); // let the last trick be seen
     return () => clearTimeout(timer);
   }, [view.phase, view.roundNumber, view.turn]);
 
-  // Keep the finished trick on the table until the next card is led.
-  const previous = view.trick.length ? null : view.completedTricks.at(-1);
+  useEffect(() => {
+    if (!collecting) return setSettled(tricks);
+    const timer = setTimeout(() => setSettled(tricks), 1500);
+    return () => clearTimeout(timer);
+  }, [tricks, collecting]);
+
+  // A finished trick stays just long enough to fly to its winner, then the table clears.
+  const previous = collecting ? view.completedTricks.at(-1) : null;
   const onTable = previous ? previous.cards : view.trick;
 
   const tap = (card) => {
-    if (!playable.has(card)) return;
-    if (selected === card) onAction({ type: 'play', card });
+    if (!playable.has(card) || collecting) return;
+    if (selected === card) play(card);
     else setSelected(card);
+  };
+  const play = (card) => {
+    if (!playable.has(card) || collecting) return;
+    setSelected(null);
+    onAction({ type: 'play', card });
   };
 
   return (
@@ -54,14 +68,21 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
             <small>
               {view.phase === 'first-auction' && (view.auction.passed[s] ? 'Passed' : view.auction.firstBids[s] ? `Bid ${view.auction.firstBids[s]}` : '…')}
               {view.phase === 'final-bid' && (view.finalBidLocked[s] ? '🔒 locked' : 'bidding…')}
-              {['special-trump', 'playing', 'complete'].includes(view.phase) &&
-                `Bid ${view.special && view.special.seat !== s ? 2 : view.finalBids[s]} · Won ${view.tricksWon[s]}`}
-              {` · ${formatScore(view.totals[s])}`}
+              {` ${formatScore(view.totals[s])}`}
             </small>
+            {['special-trump', 'playing', 'complete'].includes(view.phase) && (() => {
+              const target = view.special && view.special.seat !== s ? 2 : view.finalBids[s];
+              const won = view.tricksWon[s] - (previous?.winner === s ? 1 : 0);
+              return (
+                <div key={won} className={`score ${won >= target ? 'met' : ''}`} aria-label={`Won ${won}, required ${target}`}>
+                  {won} / {target}
+                </div>
+              );
+            })()}
           </div>
         ))}
         {onTable.map((p) => (
-          <div key={p.card} className={`played at-${place(p.seat)} ${previous ? 'old' : ''}`}>
+          <div key={p.card} className={`played at-${place(p.seat)} ${previous ? `fly to-${place(previous.winner)}` : ''}`}>
             <Card card={p.card} small />
           </div>
         ))}
@@ -87,6 +108,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
             selected={selected === card}
             dim={view.phase === 'playing' && view.turn === view.seat && !playable.has(card)}
             onClick={() => tap(card)}
+            onSwipeUp={() => play(card)}
           />
         ))}
       </section>

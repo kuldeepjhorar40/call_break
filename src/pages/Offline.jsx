@@ -22,7 +22,7 @@ export default function Offline({ onExit }) {
     const seat =
       round.phase === 'final-bid' ? [1, 2, 3].find((s) => round.finalBids[s] === null) : round.turn || undefined;
     if (seat === undefined) return; // waiting for the human (seat 0)
-    const delay = round.phase === 'final-bid' ? 250 : !round.trick.length && round.completedTricks.length ? 1200 : 550;
+    const delay = round.phase === 'final-bid' ? 250 : !round.trick.length && round.completedTricks.length ? 1700 : 550;
     const timer = setTimeout(
       () => setMatch(playAction(match, seat, chooseAction(viewFor(round, seat), difficulty))),
       delay,

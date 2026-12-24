@@ -34,7 +34,15 @@ input { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var
 .seat.left { left: 2px; top: 22%; }
 .seat.right { right: 2px; top: 22%; }
 .played { position: absolute; left: calc(50% - 22px); top: calc(50% - 32px); animation: deal .25s ease-out; }
-.played.old { opacity: .55; }
+.played.fly { animation: collect .6s .7s ease-in forwards; }
+.to-bottom { --x: 0px; --y: 140px; }
+.to-top { --x: 0px; --y: -140px; }
+.to-left { --x: -130px; --y: -60px; }
+.to-right { --x: 130px; --y: -60px; }
+@keyframes collect { to { transform: translate(var(--x), var(--y)) scale(.4); opacity: 0; } }
+.score { font-size: 1.15rem; font-weight: 800; color: var(--gold); animation: pop .4s; }
+.score.met { color: #4ade80; }
+@keyframes pop { 50% { scale: 1.35; } }
 .at-bottom { transform: translateY(52px); }
 .at-top { transform: translateY(-52px); }
 .at-left { transform: translateX(-56px); }
@@ -54,7 +62,7 @@ input { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var
 .card.small { width: 44px; flex: none; }
 .card.dim { filter: brightness(.55); }
 .card.selected { transform: translateY(-8px); outline: 3px solid var(--gold); }
-.hand .card { animation: deal .3s ease-out; }
+.hand .card { animation: deal .3s ease-out; touch-action: none; user-select: none; }
 
 .overlay { position: fixed; inset: 0; background: #000b; display: grid; place-items: center; padding: 10px; z-index: 10; }
 .sheet { background: var(--felt); border: 3px solid var(--gold); border-radius: 16px; padding: 12px; width: 100%;

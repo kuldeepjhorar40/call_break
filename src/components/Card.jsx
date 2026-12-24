@@ -1,6 +1,32 @@
+import { useRef, useState } from 'react';
 import { suitOf, SUIT_INFO } from '../game/deck/deck.js';
 
-export default function Card({ card, small, dim, selected, onClick }) {
+export default function Card({ card, small, dim, selected, onClick, onSwipeUp }) {
+  const [drag, setDrag] = useState(0);
+  const start = useRef(null);
+  const moved = useRef(false);
+  const swipe = onSwipeUp && {
+    onPointerDown: (e) => {
+      start.current = e.clientY;
+      moved.current = false;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e) => {
+      if (start.current === null) return;
+      const dy = Math.min(0, e.clientY - start.current);
+      if (dy < -8) moved.current = true;
+      setDrag(dy);
+    },
+    onPointerUp: (e) => {
+      if (start.current !== null && e.clientY - start.current < -50) onSwipeUp();
+      start.current = null;
+      setDrag(0);
+    },
+    onPointerCancel: () => {
+      start.current = null;
+      setDrag(0);
+    },
+  };
   const suit = suitOf(card);
   const rank = card.slice(0, -1);
   const { symbol, name } = SUIT_INFO[suit];
@@ -9,7 +35,9 @@ export default function Card({ card, small, dim, selected, onClick }) {
     .join(' ');
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag className={className} onClick={onClick} aria-label={`${rank} of ${name}s`}>
+    <Tag className={className} onClick={onClick && ((e) => (e.detail === 0 || !moved.current) && onClick())}
+      style={drag ? { translate: `0 ${drag}px`, zIndex: 5, position: 'relative' } : undefined}
+      {...swipe} aria-label={`${rank} of ${name}s`}>
       <b>{rank}</b>
       <span>{symbol}</span>
     </Tag>
