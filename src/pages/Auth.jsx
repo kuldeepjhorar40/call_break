@@ -7,8 +7,13 @@ export function SignIn({ onExit }) {
   const [message, setMessage] = useState('');
 
   const submit = async (method) => {
-    const { error } = await supabase.auth[method]({ email, password });
-    setMessage(error ? error.message : '');
+    const address = email.trim();
+    if (!address.includes('@')) return setMessage('Type your email address first');
+    if (password.length < 6) return setMessage('Password needs at least 6 characters');
+    const { data, error } = await supabase.auth[method]({ email: address, password });
+    if (error) return setMessage(error.message);
+    // No session after sign-up means Supabase is still asking for email confirmation.
+    setMessage(data.session ? '' : 'Check your email to confirm, or turn off "Confirm email" in Supabase');
   };
 
   return (
