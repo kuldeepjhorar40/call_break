@@ -1,0 +1,5 @@
+project_id = "call-break"
+
+# The function checks the signed-in user itself (needed with the new API keys).
+[functions.game]
+verify_jwt = false
