@@ -3,7 +3,6 @@ import Table from '../components/Table.jsx';
 import { createMatch, playAction, startNextRound, clientView, MATCH_LENGTHS } from '../game/match.js';
 import { viewFor } from '../game/view.js';
 import { chooseAction } from '../ai/bot.js';
-import { useSpeed } from '../hooks/useSpeed.js';
 
 const SEATS = [
   { name: 'You', avatar: '🙂', bot: false },
@@ -16,7 +15,6 @@ export default function Offline({ onExit }) {
   const [rounds, setRounds] = useState(7);
   const [difficulty, setDifficulty] = useState('normal');
   const [match, setMatch] = useState(null);
-  const { times } = useSpeed();
 
   useEffect(() => {
     if (!match || match.round.phase === 'complete') return;
@@ -24,13 +22,13 @@ export default function Offline({ onExit }) {
     const seat =
       round.phase === 'final-bid' ? [1, 2, 3].find((s) => round.finalBids[s] === null) : round.turn || undefined;
     if (seat === undefined) return; // waiting for the human (seat 0)
-    const delay = round.phase === 'final-bid' ? times.bid : !round.trick.length && round.completedTricks.length ? times.collect + 200 : times.bot;
+    const delay = round.phase === 'final-bid' ? 250 : !round.trick.length && round.completedTricks.length ? 1700 : 550;
     const timer = setTimeout(
       () => setMatch(playAction(match, seat, chooseAction(viewFor(round, seat), difficulty))),
       delay,
     );
     return () => clearTimeout(timer);
-  }, [match, difficulty, times]);
+  }, [match, difficulty]);
 
   if (!match) {
     return (

@@ -5,6 +5,7 @@ export default function Card({ card, small, dim, selected, live, fan, onClick, o
   const [drag, setDrag] = useState(0);
   const start = useRef(null);
   const moved = useRef(false);
+
   const swipe = onSwipeUp && {
     onPointerDown: (e) => {
       start.current = e.clientY;
@@ -27,21 +28,41 @@ export default function Card({ card, small, dim, selected, live, fan, onClick, o
       setDrag(0);
     },
   };
+
   const suit = suitOf(card);
   const rank = card.slice(0, -1);
   const { symbol, name } = SUIT_INFO[suit];
-  const className = ['card', small && 'small', dim && 'dim', live && 'live', selected && 'selected']
+
+  // Traditional Call Break suit colours
+  const suitColorClass =
+    suit === 'H' || suit === 'D' ? 'suit-red' : 'suit-black';
+
+  const className = [
+    'card',
+    suitColorClass,
+    small && 'small',
+    dim && 'dim',
+    live && 'live',
+    selected && 'selected',
+  ]
     .filter(Boolean)
     .join(' ');
+
   const Tag = onClick ? 'button' : 'div';
+
   return (
-    <Tag className={className} onClick={onClick && ((e) => (e.detail === 0 || !moved.current) && onClick())}
+    <Tag
+      className={className}
+      onClick={onClick && ((e) => (e.detail === 0 || !moved.current) && onClick())}
       style={{ ...fan, ...(drag && { translate: `0 ${drag}px`, zIndex: 5 }) }}
-      {...swipe} aria-label={`${rank} of ${name}s`}>
+      {...swipe}
+      aria-label={`${rank} of ${name}s`}
+    >
       <span className="corner">
         <b>{rank}</b>
         <i>{symbol}</i>
       </span>
+
       <span className="pip">{symbol}</span>
     </Tag>
   );

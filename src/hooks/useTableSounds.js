@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { soundsFor } from '../audio/events.js';
-import { playSound, stopSounds } from '../audio/sound.js';
+import { playSound, stopSounds } from './audio/sound.js';
 
 export function useTableSounds(view, hold) {
   const seen = useRef(null);
