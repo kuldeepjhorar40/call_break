@@ -12,7 +12,7 @@ export default function App() {
   if(screen==='offline')content=<Offline onExit={home}/>;
   else if(screen==='online')content=<Online onExit={home}/>;
   else if(screen==='ludo')content=<Ludo onExit={home}/>;
-  else if(screen==='bhabhi')content=<Bhabhi onExit={home}/>;
+  else if(screen==='bhabhi')content=<Bhabhi onExit={home} onOpenSocial={()=>setScreen('online')}/>;
   else content=(
     <main className="page center home-page">
       <div className="home-brand"><span className="home-brand-mark" aria-hidden="true">♠</span><p className="eyebrow">CARDS • FRIENDS • FUN</p><h1 className="title">POLA TAU KAAT</h1><p className="muted">Apni chaal chalo. Baazi jeeto.</p></div>
