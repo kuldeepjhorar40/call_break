@@ -786,3 +786,34 @@ button:focus-visible,input:focus-visible { outline:3px solid #fff0b0; outline-of
   .table-page .bar { font-size:.9rem; }
   .fan .card { --w:clamp(48px,8vw,64px); }
 }
+
+/* Reliability and responsiveness pass */
+.voice-room { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; padding:12px; border:1px solid #e3b34188; border-radius:14px; background:linear-gradient(130deg,#12452d,#092719); }
+.voice-room-info { display:flex; flex-direction:column; gap:3px; min-width:150px; }
+.voice-room-info small { opacity:.8; }
+.voice-room-actions { margin:0; gap:6px; }
+.voice-room audio { display:none; }
+.match-chat { margin:10px 0 14px; padding:10px; border:1px solid #e3b34166; border-radius:14px; background:#061f15; }
+.match-chat-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.match-chat-tools { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.match-chat-tools button,.match-emoji-picker button { min-height:38px; margin:0; }
+.match-emoji-picker { display:flex; flex-wrap:wrap; gap:5px; padding:8px; margin-top:6px; border:1px solid #e3b34155; border-radius:10px; background:#0c3322; }
+.match-emoji-picker button { min-width:42px; font-size:1.2rem; padding:4px; }
+.match-chat-log { max-height:180px; overflow:auto; overscroll-behavior:contain; padding:8px 2px; }
+.chat-message { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:5px 3px; border-bottom:1px solid #ffffff14; overflow-wrap:anywhere; }
+.chat-message time { flex:none; font-size:.7rem; opacity:.6; }
+.chat-reaction span { font-size:1.15rem; }
+.match-chat-compose { display:flex; align-items:center; gap:7px; margin-top:8px; }
+.match-chat-compose input { flex:1; min-width:0; max-width:none; }
+.match-chat-compose button { flex:none; }
+.fan .card { touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.fan .card.selected { transition:transform .08s ease-out; }
+.fan .card:not(.selected) { transition:transform .08s ease-out; }
+@media(max-width:620px) {
+ .voice-room { align-items:stretch; }
+ .voice-room-info { width:100%; }
+ .voice-room-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .voice-room-actions button { min-width:0; }
+ .match-chat-compose { position:relative; }
+ .match-chat-compose input { width:1%; }
+}

@@ -8,18 +8,19 @@ export default function Card({ card, small, dim, selected, live, fan, onClick, o
 
   const swipe = onSwipeUp && {
     onPointerDown: (e) => {
+      if (e.pointerType === 'touch') return;
       start.current = e.clientY;
       moved.current = false;
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     onPointerMove: (e) => {
-      if (start.current === null) return;
+      if (start.current === null || e.pointerType === 'touch') return;
       const dy = Math.min(0, e.clientY - start.current);
-      if (dy < -8) moved.current = true;
+      if (dy < -12) moved.current = true;
       setDrag(dy);
     },
     onPointerUp: (e) => {
-      if (start.current !== null && e.clientY - start.current < -50) onSwipeUp();
+      if (start.current !== null && e.pointerType !== 'touch' && e.clientY - start.current < -100) onSwipeUp();
       start.current = null;
       setDrag(0);
     },
