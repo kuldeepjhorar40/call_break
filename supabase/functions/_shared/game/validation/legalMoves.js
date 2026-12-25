@@ -20,12 +20,17 @@ export function legalCards(hand, trick, trump) {
   }
 
   const trumps = hand.filter((c) => suitOf(c) === trump);
-  if (trumps.length > 0) {
-    const over = trumps.filter((c) => rankValue(c) > highest(trick, trump));
-    return over.length > 0 ? over : trumps;
+  if (trumps.length === 0) return [...hand];
+
+  // Overtrump an existing cut if possible; otherwise any discard is legal.
+  // When no trump has been played yet, following with trump is mandatory.
+  const highestTrump = highest(trick, trump);
+  if (highestTrump > 0) {
+    const overtrumps = trumps.filter((c) => rankValue(c) > highestTrump);
+    return overtrumps.length > 0 ? overtrumps : [...hand];
   }
 
-  return [...hand];
+  return trumps;
 }
 
 export function trickWinner(trick, trump) {
