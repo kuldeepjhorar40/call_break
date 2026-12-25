@@ -7,6 +7,7 @@ import { useTableSounds } from '../hooks/useTableSounds.js';
 import { useMute } from '../audio/sound.js';
 import { formatScore } from '../game/scoring/scoring.js';
 import { rankValue, suitOf } from '../game/deck/deck.js';
+import MatchChat from './MatchChat.jsx';
 
 // Hand as one or two fanned rows; the angle and drop grow away from the middle.
 const fanRows = (cards) => {
@@ -23,7 +24,7 @@ const order = 'SHCD';
 const sortHand = (hand) =>
   [...hand].sort((a, b) => order.indexOf(suitOf(a)) - order.indexOf(suitOf(b)) || rankValue(a) - rankValue(b));
 
-export default function Table({ view, seats, onAction, onExit, resultButtons, banner }) {
+export default function Table({ view, seats, onAction, onExit, resultButtons, banner, matchId, userId }) {
   const [selected, setSelected] = useState(null);
   const speed = useSpeed();
   const { collect, hold, fly } = speed.times;
@@ -122,6 +123,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
       </section>
 
       <Panel view={view} onAction={onAction} names={names} />
+      {matchId && userId && <MatchChat matchId={matchId} userId={userId} username={seats.find((s) => s.userId === userId)?.name} />}
 
       {view.reservedPreview && (
         <div className="reserved">
