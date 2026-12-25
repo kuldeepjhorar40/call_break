@@ -82,10 +82,10 @@ export default function MatchChat({ matchId, userId, username, onBubble }) {
   };
 
   return (
-    <section className={`match-chat ${expanded ? 'is-expanded' : ''}`} aria-label="Quick match chat">
+    <section className={`match-chat ${expanded ? 'is-expanded' : ''}`} aria-label="Temporary match chat">
       <div className="match-chat-heading">
-        <b>💬 Quick chat · messages disappear</b>
-        <button type="button" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Hide chat' : 'Open chat'}</button>
+        <b>💬 Quick chat <span className={`match-chat-status ${connected ? 'online' : ''}`} aria-label={connected ? 'Connected' : 'Connecting'} /></b>
+        <button type="button" aria-expanded={expanded} onClick={() => { setExpanded((value) => !value); if (expanded) setEmojiOpen(false); }}>{expanded ? 'Close' : 'Chat'}</button>
       </div>
       {error && <small className="error" role="alert">{error}</small>}
       {expanded && <>

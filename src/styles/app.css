@@ -899,3 +899,46 @@ button:focus-visible,input:focus-visible { outline:3px solid #fff0b0; outline-of
   from { opacity: 0; translate: 0 5px; scale: .94; }
   to { opacity: 1; translate: 0 0; scale: 1; }
 }
+
+
+/* Floating ephemeral chat: never takes space from the table or the cards. */
+.match-chat {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 80;
+  width: min(340px, calc(100vw - 24px));
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #e3b341aa;
+  border-radius: 14px;
+  background: #061f15f2;
+  box-shadow: 0 10px 32px #0009;
+  backdrop-filter: blur(10px);
+}
+.match-chat:not(.is-expanded) {
+  width: auto;
+  min-width: 132px;
+  padding: 5px 7px;
+}
+.match-chat-heading { min-height: 36px; }
+.match-chat-heading b { display:flex; align-items:center; gap:8px; font-size:.82rem; }
+.match-chat-heading button { min-height:34px; margin:0; }
+.match-chat-status {
+  width:8px; height:8px; border-radius:50%; display:inline-block;
+  background:#f59e0b; box-shadow:0 0 0 3px #f59e0b22;
+}
+.match-chat-status.online { background:#4ade80; box-shadow:0 0 0 3px #4ade8022; }
+.match-chat.is-expanded { max-height:min(62dvh,440px); overflow-y:auto; overscroll-behavior:contain; }
+.match-chat .error { display:block; padding:5px 2px; overflow-wrap:anywhere; }
+.match-chat-tools { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.match-chat-tools button { min-height:36px; }
+.match-chat-compose { display:flex; align-items:center; gap:7px; margin-top:8px; }
+.match-chat-compose input { flex:1; min-width:0; max-width:none; }
+.match-chat-compose button { flex:none; }
+.match-chat-log, .chat-message { display:none !important; }
+@media(max-width:620px) {
+  .match-chat { right:10px; bottom:max(10px, env(safe-area-inset-bottom)); width:min(320px,calc(100vw - 20px)); }
+  .match-chat:not(.is-expanded) { min-width:120px; }
+  .match-chat.is-expanded { max-height:55dvh; }
+}
