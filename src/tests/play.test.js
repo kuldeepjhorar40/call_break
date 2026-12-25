@@ -14,15 +14,22 @@ test('A1: must beat the lead suit if able', () => {
   check(['JH', 'AH'], ['10H', 'QH'], ['AH']);
 });
 test('A1: cannot beat, so any lead-suit card', () => check(['3H', '4H', 'AD'], ['10H'], ['3H', '4H']));
-test('A2: after a trump cut any lead-suit card is legal', () => check(['3H', 'KH'], ['10H', '2S'], ['3H', 'KH']));
+test('A2: after a trump cut any lead-suit card', () => check(['3H', 'KH'], ['10H', '2S'], ['3H', 'KH']));
 test('A3: trump led, must beat it if able', () => {
   check(['3S', 'KS', 'AH'], ['10S'], ['KS']);
   check(['3S', '4S', 'AH'], ['10S'], ['3S', '4S']);
   check(['JS', 'AS'], ['10S', 'QS'], ['AS']);
 });
-test('B: void in lead suit must trump', () => check(['2S', 'KS', 'AD'], ['10H'], ['2S', 'KS']));
-test('B: must overtrump when able', () => check(['2S', 'KS', 'AD'], ['10H', '3S'], ['KS']));
-test('B: cannot overtrump, still must play a trump', () => check(['2S', 'AD'], ['10H', '3S'], ['2S']));
+test('B: void in lead suit must trump when nobody has trumped yet', () =>
+  check(['2S', 'KS', 'AD'], ['10H'], ['2S', 'KS']));
+test('B: must overtrump an existing cut when able', () =>
+  check(['2S', 'KS', 'AD'], ['10H', '3S'], ['KS']));
+test('B: if unable to overtrump an existing cut, any card may be discarded', () =>
+  check(['2S', 'AD', 'QC'], ['10H', 'KS'], ['2S', 'AD', 'QC']));
+test('B: a lower trump is not compulsory when the cut is already higher', () =>
+  check(['2S', 'AD'], ['10H', 'QS'], ['2S', 'AD']));
+test('B: if void in lead suit and no trump is on table, trump remains compulsory', () =>
+  check(['2S', 'AD'], ['10H'], ['2S']));
 test('C: neither lead nor trump, any card', () => check(['2C', 'AD'], ['10H', '3S'], ['2C', 'AD']));
 test('the chosen trump suit is used, not always Spade', () => check(['2D', 'AS'], ['10H'], ['2D'], 'D'));
 
