@@ -19,7 +19,8 @@ export default function Offline({ onExit }) {
   const learnedRounds = useRef(0);
 
   useEffect(() => {
-    if (!match?.history?.length) return;
+    if (!match?.history?.length) { learnedRounds.current = 0; return; }
+    if (match.history.length < learnedRounds.current) learnedRounds.current = 0;
     for (const row of match.history.slice(learnedRounds.current)) recordRoundLearning(row);
     learnedRounds.current = match.history.length;
   }, [match?.history]);
