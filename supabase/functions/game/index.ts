@@ -8,8 +8,11 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, secret, { auth: { persist
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
-const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
+const reply = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
+  Response.json(body, { status, headers: { ...cors, ...extraHeaders } });
 
 async function run<T>(query: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
   const { data, error } = await query;
@@ -48,11 +51,45 @@ const store = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
+
   try {
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
-    const { data } = await db.auth.getUser(token);
-    if (!data.user) return reply({ error: 'Please sign in' }, 401);
-    return reply(await handle(store, data.user.id, await req.json()));
+    const authorization = req.headers.get('Authorization') ?? '';
+    const token = /^Bearer\s+(.+)$/i.exec(authorization)?.[1];
+    if (!token) return reply({ error: 'Please sign in' }, 401);
+
+    const { data, error: authError } = await db.auth.getUser(token);
+    if (authError || !data.user) return reply({ error: 'Please sign in' }, 401);
+
+    // Atomic database-backed limit: 180 requests per authenticated user per 60 seconds.
+    // Fail closed if the limiter cannot be reached; do not silently disable protection.
+    const { data: limitRows, error: limitError } = await db.rpc('consume_game_api_rate_limit', {
+      p_user_id: data.user.id,
+      p_limit: 180,
+      p_window_seconds: 60,
+    });
+    if (limitError) {
+      console.error('Game API rate limiter failed:', limitError);
+      return reply({ error: 'Temporarily unavailable' }, 503);
+    }
+    const limit = Array.isArray(limitRows) ? limitRows[0] : limitRows;
+    if (!limit?.allowed) {
+      return reply(
+        { error: 'Too many requests. Please wait before trying again.' },
+        429,
+        { 'Retry-After': String(limit?.retry_after_seconds ?? 60) },
+      );
+    }
+
+    const bodyText = await req.text();
+    if (bodyText.length > 8192) return reply({ error: 'Request too large' }, 413);
+    let body: unknown;
+    try {
+      body = JSON.parse(bodyText);
+    } catch {
+      return reply({ error: 'Invalid JSON body' }, 400);
+    }
+    return reply(await handle(store, data.user.id, body));
   } catch (error) {
     if (error instanceof GameError) return reply({ error: error.message });
     console.error(error);
