@@ -99,3 +99,14 @@ test('if a last-card player is not the highest in a two-player clean trick, the 
   assert.equal(next.loser, 1);
 });
 
+
+test('random last-card draw must be the only legal next lead', () => {
+  const game = state({
+    hands: [['AS'], ['2S', '3H', '4D'], [], []],
+    out: [2, 3],
+    turn: 0,
+  });
+  let next = playBhabhiCard(game, 0, 'AS', () => 0);
+  next = playBhabhiCard(next, 1, '2S', () => 0);
+  assert.deepEqual(legalCards(next, 0), ['3H']);
+});
