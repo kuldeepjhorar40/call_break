@@ -38,7 +38,7 @@ export function createBhabhiGame(random = Math.random) {
   return {
     hands, turn: starter, trick: [], leader: starter, out: [], discard: [],
     firstTrick: true, done: false, loser: null, draw: false,
-    pendingOut: [], pendingCall: null, lastKaat: '', announcement: '',
+    pendingOut: [], pendingCall: null, forcedLead: null, lastKaat: '', announcement: '',
     log: starter === 0 ? 'Hukum ka Ekka (A♠) tumhare paas hai. Pehli chaal tumhari!' : 'Hukum ka Ekka (A♠) se game shuru hoga.',
     lastWinner: starter, lastTrick: [],
   };
@@ -155,7 +155,7 @@ export function playBhabhiCard(game, seat, card, random = Math.random) {
   const announcement = trick.length > 1 && !game.firstTrick && suitOf(card) !== suitOf(trick[0].card)
     ? card : '';
   const next = {
-    ...game, hands, trick, pendingOut, announcement: announcement ? announcement : '',
+    ...game, hands, trick, pendingOut, forcedLead: game.forcedLead?.seat === seat ? null : game.forcedLead, announcement: announcement ? announcement : '',
     lastKaat: announcement ? announcement : game.lastKaat, resolving: false,
     log: announcement
       ? `${NAMES[seat]} ne Thulla/kaat lagayi: ${card}. Trick turant ruk gayi.`
