@@ -33,22 +33,24 @@ function chooseCard(view) {
   view.hand.forEach((c) => seen.add(c));
   const unseen = createDeck().filter((c) => !seen.has(c));
   const isBoss = (c) => !unseen.some((u) => suitOf(u) === suitOf(c) && rankValue(u) > rankValue(c));
-
   const target = special ? (special.seat === seat ? special.bid : 2) : view.finalBids[seat];
   const needMore = view.tricksWon[seat] < target;
-
-  if (trick.length === 0) {
-    const boss = cards.find((c) => isBoss(c) && suitOf(c) !== trump);
-    if (boss) return boss;
-    const trumpBoss = cards.find((c) => isBoss(c) && suitOf(c) === trump);
-    if (trumpBoss && needMore) return trumpBoss;
-    return lowest(cards, trump);
-  }
-  const winning = cards.filter((c) => trickWinner([...trick, { seat, card: c }], trump) === seat);
-  if (winning.length === 0) return lowest(cards, trump);
-  // Not last to play: a card nobody can beat in its suit is safest.
-  const boss = trick.length < 3 ? winning.find(isBoss) : null;
-  return boss ?? lowest(winning, trump);
+  const tricksLeft = Math.max(0, 13 - view.completedTricks.length);
+  // Evaluate legal cards using public trick history, contract pressure and card economy.
+  const score = (card) => {
+    const winsNow = trickWinner([...trick, { seat, card }], trump) === seat;
+    const suit = suitOf(card), rank = rankValue(card);
+    const trumpCost = suit === trump ? 5 : 0;
+    const bossBonus = isBoss(card) ? 3 : 0;
+    const highCardCost = rank >= 12 ? (14 - rank) * 0.7 : 0;
+    const suitLength = view.hand.filter((c) => suitOf(c) === suit).length;
+    const shortSuitBonus = suitLength === 1 ? 1.5 : 0;
+    const winningValue = winsNow ? (needMore ? 18 : 3) : (needMore ? -5 : 1);
+    const wastePenalty = winsNow && !needMore ? rank * 0.45 : 0;
+    const trumpPenalty = trumpCost * (tricksLeft > 2 ? 0.7 : 0.25);
+    return winningValue + bossBonus + shortSuitBonus - highCardCost - wastePenalty - trumpPenalty;
+  };
+  return [...cards].sort((a, b) => score(b) - score(a))[0] ?? lowest(cards, trump);
 }
 
 export function chooseAction(view, difficulty = 'normal', random = Math.random) {
