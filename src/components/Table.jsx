@@ -156,8 +156,8 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
         <div className="ad-rail-inner">
           <div className="ad-rail-label">ADVERTISEMENT</div>
           <div className="ad-rail-art" aria-hidden="true">♠ ♥ ♣ ♦</div>
-          <b>Support Call Break Nine</b>
-          <p>Sponsored space</p>
+          <b>Advertisement space</b>
+          <p>Sponsored content appears here</p>
           <small>Ads stay here — never over your cards or during a trick.</small>
         </div>
       </aside>
