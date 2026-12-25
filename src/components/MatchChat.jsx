@@ -63,15 +63,20 @@ export default function MatchChat({ matchId, userId, username }) {
     if (!clean || sending || !supabase) return;
     setSending(true);
     setError('');
-    const { data, error: insertError } = await supabase.from('match_messages').insert({
-      match_id: matchId, user_id: userId, username: username || 'Player', kind, body: clean,
-    }).select('id, user_id, username, kind, body, created_at').single();
-    if (insertError) setError('Send failed: ' + insertError.message);
-    else {
-      mergeMessages([data]);
-      if (kind === 'message') setDraft('');
+    try {
+      const { data, error: insertError } = await supabase.from('match_messages').insert({
+        match_id: matchId, user_id: userId, username: username || 'Player', kind, body: clean,
+      }).select('id, user_id, username, kind, body, created_at').single();
+      if (insertError) setError('Send failed: ' + insertError.message);
+      else {
+        mergeMessages([data]);
+        if (kind === 'message') setDraft('');
+      }
+    } catch (sendError) {
+      setError('Send failed: ' + (sendError?.message || 'Network error'));
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   };
 
   return (
