@@ -4,7 +4,7 @@ import { supabase } from '../services/supabase.js';
 const EMOJIS = ['😂', '👏', '🔥', '😈', '😭', '🤝', '❤️', '💀', '🫡', '😎', '🥳', '🃏'];
 const CALLOUTS = ['Kaat! 🂡', 'Wah! 👏', 'Nice play 🔥', 'Oho! 😅'];
 
-export default function MatchChat({ matchId, userId, username }) {
+export default function MatchChat({ matchId, userId, username, onBubble }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -13,15 +13,24 @@ export default function MatchChat({ matchId, userId, username }) {
   const [error, setError] = useState('');
   const endRef = useRef(null);
   const alive = useRef(true);
+  const seenMessageIds = useRef(new Set());
+  const initialLoadComplete = useRef(false);
 
-  const mergeMessages = useCallback((rows) => {
+  const mergeMessages = useCallback((rows, notify = false) => {
     if (!rows?.length) return;
+    rows.forEach((message) => {
+      const id = String(message.id);
+      if (!seenMessageIds.current.has(id)) {
+        seenMessageIds.current.add(id);
+        if (notify) onBubble?.(message);
+      }
+    });
     setMessages((old) => {
       const byId = new Map(old.map((message) => [String(message.id), message]));
       rows.forEach((message) => byId.set(String(message.id), message));
       return [...byId.values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).slice(-60);
     });
-  }, []);
+  }, [onBubble]);
 
   const loadMessages = useCallback(async () => {
     if (!supabase || !matchId || !userId) return;
@@ -30,7 +39,7 @@ export default function MatchChat({ matchId, userId, username }) {
       .eq('match_id', matchId).order('created_at', { ascending: false }).limit(60);
     if (!alive.current) return;
     if (loadError) setError('Chat load failed: ' + loadError.message);
-    else { mergeMessages((data || []).reverse()); setError(''); }
+    else { mergeMessages((data || []).reverse(), initialLoadComplete.current); initialLoadComplete.current = true; setError(''); }
   }, [matchId, userId, mergeMessages]);
 
   useEffect(() => {
@@ -40,7 +49,7 @@ export default function MatchChat({ matchId, userId, username }) {
     const channel = supabase.channel('match-chat-' + matchId)
       .on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'match_messages', filter: 'match_id=eq.' + matchId,
-      }, ({ new: row }) => mergeMessages([row]))
+      }, ({ new: row }) => mergeMessages([row], true))
       .subscribe((status) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setError('Live chat reconnecting…');
         if (status === 'SUBSCRIBED') loadMessages();
