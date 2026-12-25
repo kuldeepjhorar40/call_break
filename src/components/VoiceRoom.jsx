@@ -82,11 +82,15 @@ export default function VoiceRoom({ matchId, userId }) {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone requires HTTPS and a supported browser');
         setStatus('Requesting microphone permission…');
-        streamRef.current = await navigator.mediaDevices.getUserMedia({
+        const localStream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: false,
         });
-        if (!aliveRef.current) return;
+        if (!aliveRef.current) {
+          localStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = localStream;
 
         channel = supabase.channel('voice-' + matchId, {
           config: { broadcast: { self: false, ack: true }, presence: { key: userId } },
