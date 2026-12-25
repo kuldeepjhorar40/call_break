@@ -50,6 +50,8 @@ export default function OnlineMatch({ userId, social, onExit }) {
   return (
     <Table
       view={view}
+      matchId={squad.match_id}
+      userId={userId}
       seats={seats}
       onAction={(action) => send({ type: 'act', action })}
       onExit={leave}
