@@ -1,6 +1,7 @@
 import Table from '../components/Table.jsx';
 import { rpc, game } from '../services/supabase.js';
 import { useOnlineGame } from '../hooks/useOnline.js';
+import VoiceRoom from '../components/VoiceRoom.jsx';
 
 export default function OnlineMatch({ userId, social, onExit }) {
   const { squad } = social.snapshot;
@@ -58,5 +59,6 @@ export default function OnlineMatch({ userId, social, onExit }) {
       resultButtons={buttons}
       banner={!connected || !navigator.onLine ? '⟳ Reconnecting…' : error}
     />
+      <VoiceRoom matchId={squad.match_id} userId={userId} />
   );
 }
