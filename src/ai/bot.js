@@ -1,6 +1,7 @@
 // Bots receive ONLY a seat's view (see game/view.js), so they cannot cheat.
 import { SUITS, suitOf, rankValue, createDeck } from '../game/deck/deck.js';
 import { trickWinner } from '../game/validation/legalMoves.js';
+import { getBidBias } from './learning.js';
 
 // Rough number of tricks a hand can win with this trump suit.
 export function strength(hand, trump) {
@@ -77,7 +78,7 @@ export function chooseAction(view, difficulty = 'normal', random = Math.random) 
 
   switch (view.phase) {
     case 'first-auction': {
-      const estimate = strength(hand, bestSuit(hand)) * 1.8 + (easy ? 0.5 : 1.5);
+      const estimate = strength(hand, bestSuit(hand)) * 1.8 + (easy ? 0.5 : 1.5) + getBidBias(view.seat);
       const cheapest = options.find((a) => a.type === 'bid');
       return cheapest && cheapest.amount <= estimate ? cheapest : { type: 'pass' };
     }
@@ -91,7 +92,7 @@ export function chooseAction(view, difficulty = 'normal', random = Math.random) 
       let amount;
       if (!easy && best >= 11) amount = Math.floor(best);
       else {
-        const estimate = strength(hand, view.trump) - (easy ? 0.75 : -0.25);
+        const estimate = strength(hand, view.trump) - (easy ? 0.75 : -0.25) + getBidBias(view.seat);
         amount = Math.min(Math.floor(estimate), 10);
       }
       return { type: 'finalBid', amount: Math.max(min, Math.min(13, amount)) };
