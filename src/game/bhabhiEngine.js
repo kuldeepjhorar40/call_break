@@ -122,7 +122,8 @@ function resolveCleanTrick(game, random = Math.random) {
 
   // Three or more players: anyone who empties safely gets away, even if their
   // card was highest; next-highest remaining card leads.
-  const leaderOrder = sortHigh(trick).map((item) => item.seat);
+  const ledSuit = suitOf(trick[0].card);
+  const leaderOrder = sortHigh(trick.filter((item) => suitOf(item.card) === ledSuit)).map((item) => item.seat);
   return settleOuts(base, empty, leaderOrder);
 }
 
