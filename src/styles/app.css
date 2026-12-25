@@ -817,3 +817,47 @@ button:focus-visible,input:focus-visible { outline:3px solid #fff0b0; outline-of
  .match-chat-compose { position:relative; }
  .match-chat-compose input { width:1%; }
 }
+
+
+/* Bhabhi / Thulla: phone-first table, compact hand and fast swipe controls */
+.bhabhi-page { max-width:760px; gap:10px; padding:10px; }
+.bhabhi-header { display:grid; grid-template-columns:auto 1fr auto; gap:6px; }
+.bhabhi-header > b { text-align:center; font-size:clamp(.9rem,3.8vw,1.15rem); }
+.bhabhi-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:.82rem; }
+.bhabhi-toolbar .row { gap:4px; }
+.bhabhi-toolbar button { min-height:36px; padding:5px 9px; font-size:.78rem; }
+.bhabhi-table { min-height:clamp(240px,48vw,340px); padding:12px; gap:12px; }
+.bhabhi-opponents { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.bhabhi-seat { min-width:0; padding:8px 4px; text-align:center; }
+.bhabhi-seat b { font-size:.88rem; }
+.bhabhi-seat span { font-size:.74rem; }
+.bhabhi-trick { min-height:clamp(88px,18vw,130px); gap:8px; }
+.bhabhi-played { padding:6px; min-width:58px; }
+.bhabhi-played span { font-size:1.45rem; }
+.bhabhi-announcement { min-height:48px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; padding:7px 10px; border:1px solid #e3b34188; border-radius:12px; background:linear-gradient(90deg,#e3b34118,#0002,#e3b34118); text-align:center; }
+.bhabhi-announcement strong { color:#ffe29a; font-size:clamp(.9rem,3.8vw,1.15rem); }
+.bhabhi-announcement small { opacity:.7; font-size:.72rem; }
+.bhabhi-hint { margin:0; text-align:center; font-size:.82rem; opacity:.85; }
+.bhabhi-hand { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; padding:8px 2px 12px; }
+.bhabhi-card { width:100%; min-width:0; height:auto; aspect-ratio:5/7; border-radius:8px; box-shadow:0 3px 7px #0005; touch-action:none; user-select:none; -webkit-user-select:none; }
+.bhabhi-card b { font-size:clamp(.9rem,3.7vw,1.2rem); }
+.bhabhi-card span { font-size:clamp(1.1rem,4.4vw,1.5rem); }
+.bhabhi-card.playable { border:2px solid #ffe39a; box-shadow:0 0 0 1px #e3b341,0 5px 12px #0007; }
+.bhabhi-card:disabled { opacity:.72; }
+.bhabhi-finish { padding:16px; border:2px solid var(--gold); border-radius:16px; text-align:center; background:#0004; }
+.bhabhi-finish h2 { color:var(--gold); margin:4px 0; }
+.bhabhi-footnote { text-align:center; font-size:.72rem; margin:0 0 8px; }
+@media(max-width:420px) {
+ .bhabhi-page { padding:7px; gap:8px; }
+ .bhabhi-toolbar { align-items:flex-start; }
+ .bhabhi-toolbar .row { width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .bhabhi-toolbar button { padding:4px 3px; font-size:.7rem; }
+ .bhabhi-table { min-height:240px; padding:8px; }
+ .bhabhi-hand { grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+ .bhabhi-card { border-radius:6px; }
+ .bhabhi-seat { padding:6px 2px; }
+ .bhabhi-seat b { font-size:.76rem; }
+}
+@media(max-width:350px) {
+ .bhabhi-hand { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
