@@ -1,5 +1,5 @@
 -- Atomic per-user rate limiting for the authenticated game Edge Function.
--- The table is private to the service role; browser clients cannot read or write it.
+-- Only the Edge Function's service role can access this table or RPC.
 
 create table if not exists public.game_api_rate_limits (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -9,18 +9,14 @@ create table if not exists public.game_api_rate_limits (
 
 alter table public.game_api_rate_limits enable row level security;
 revoke all on table public.game_api_rate_limits from anon, authenticated;
-grant all on table public.game_api_rate_limits to service_role;
+grant select, insert, update, delete on table public.game_api_rate_limits to service_role;
 
 create or replace function public.consume_game_api_rate_limit(
   p_user_id uuid,
   p_limit integer default 180,
   p_window_seconds integer default 60
 )
-returns table (
-  allowed boolean,
-  retry_after_seconds integer,
-  remaining integer
-)
+returns table (allowed boolean, retry_after_seconds integer, remaining integer)
 language plpgsql
 security definer
 set search_path = ''
@@ -31,8 +27,8 @@ declare
   v_now timestamptz := pg_catalog.clock_timestamp();
 begin
   if p_user_id is null
-     or p_limit < 1 or p_limit > 1000
-     or p_window_seconds < 1 or p_window_seconds > 3600 then
+     or p_limit is null or p_limit < 1 or p_limit > 1000
+     or p_window_seconds is null or p_window_seconds < 1 or p_window_seconds > 3600 then
     raise exception 'Invalid rate limit parameters';
   end if;
 
@@ -59,16 +55,16 @@ begin
     select
       v_request_count <= p_limit,
       case when v_request_count <= p_limit then 0
-           else pg_catalog.greatest(
+           else greatest(
              1,
-             pg_catalog.ceil(pg_catalog.extract(epoch from (
+             ceil(extract(epoch from (
                v_window_started_at
                + pg_catalog.make_interval(secs => p_window_seconds)
                - v_now
              )))::integer
            )
       end,
-      pg_catalog.greatest(0, p_limit - v_request_count);
+      greatest(0, p_limit - v_request_count);
 end;
 $function$;
 
