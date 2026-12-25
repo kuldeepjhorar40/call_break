@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase, rpc } from '../services/supabase.js';
 import { useSession, useSocial } from '../hooks/useOnline.js';
 import VoiceRoom from '../components/VoiceRoom.jsx';
@@ -28,7 +28,7 @@ function DirectChat({ userId, friend }) {
     const channel = supabase.channel(channelName, {
       config: { broadcast: { self: false, ack: true }, presence: { key: userId } },
     });
-    channel.on('broadcast', { event: 'message' }, ({ payload }) => {
+    channelRef.current = channel;\n    channel.on('broadcast', { event: 'message' }, ({ payload }) => {
       if (!live || !payload?.body) return;
       setMessages((old) => [...old.slice(-49), payload]);
     });
@@ -39,7 +39,7 @@ function DirectChat({ userId, friend }) {
         setStatus(result === 'ok' ? (friend.online ? 'Connected · messages are live' : 'Chat ready · friend is offline') : 'Chat presence unavailable');
       } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') setStatus('Chat connection unavailable');
     });
-    return () => { live = false; supabase.removeChannel(channel); };
+    return () => { live = false; channelRef.current = null; supabase.removeChannel(channel); };
   }, [channelName, userId, friend.online]);
 
   const send = async (body, kind = 'text') => {
