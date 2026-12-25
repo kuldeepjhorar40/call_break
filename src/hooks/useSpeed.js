@@ -8,9 +8,9 @@ export const SPEEDS = {
 };
 
 const listeners = new Set();
-let current = 'fast';
+let current = 'ultra';
 try {
-  const saved = localStorage.getItem('speed');
+  const saved = localStorage.getItem('speed-v2');
   if (Object.hasOwn(SPEEDS, saved)) current = saved;
 } catch {
   // storage blocked: keep the default
@@ -19,7 +19,7 @@ try {
 function setSpeed(name) {
   current = name;
   try {
-    localStorage.setItem('speed', name);
+    localStorage.setItem('speed-v2', name);
   } catch {
     // not saved, still works for this visit
   }
