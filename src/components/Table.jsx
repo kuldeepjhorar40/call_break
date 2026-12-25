@@ -42,7 +42,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
         return next;
       });
       bubbleTimers.current.delete(playerId);
-    }, 4000);
+    }, 6000);
     bubbleTimers.current.set(playerId, timer);
   }, []);
   useEffect(() => () => {
