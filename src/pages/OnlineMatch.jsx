@@ -49,6 +49,7 @@ export default function OnlineMatch({ userId, social, onExit }) {
   }
 
   return (
+    <>
     <Table
       view={view}
       matchId={squad.match_id}
@@ -60,5 +61,6 @@ export default function OnlineMatch({ userId, social, onExit }) {
       banner={!connected || !navigator.onLine ? '⟳ Reconnecting…' : error}
     />
       <VoiceRoom matchId={squad.match_id} userId={userId} />
+    </>
   );
 }
