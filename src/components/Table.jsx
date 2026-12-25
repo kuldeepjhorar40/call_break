@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Card from './Card.jsx';
 import Panel, { suitLabel } from './Panels.jsx';
 import Results from './Results.jsx';
@@ -27,6 +27,28 @@ const sortHand = (hand) =>
 
 export default function Table({ view, seats, onAction, onExit, resultButtons, banner, matchId, userId }) {
   const [selected, setSelected] = useState(null);
+  const [chatBubbles, setChatBubbles] = useState({});
+  const bubbleTimers = useRef(new Map());
+  const showChatBubble = useCallback((message) => {
+    const playerId = message?.user_id;
+    if (!playerId) return;
+    setChatBubbles((current) => ({ ...current, [playerId]: { body: String(message.body || '').slice(0, 90), kind: message.kind } }));
+    const oldTimer = bubbleTimers.current.get(playerId);
+    if (oldTimer) window.clearTimeout(oldTimer);
+    const timer = window.setTimeout(() => {
+      setChatBubbles((current) => {
+        const next = { ...current };
+        delete next[playerId];
+        return next;
+      });
+      bubbleTimers.current.delete(playerId);
+    }, 4000);
+    bubbleTimers.current.set(playerId, timer);
+  }, []);
+  useEffect(() => () => {
+    bubbleTimers.current.forEach((timer) => window.clearTimeout(timer));
+    bubbleTimers.current.clear();
+  }, []);
   const speed = useSpeed();
   const { collect, hold, fly } = speed.times;
   const [showResults, setShowResults] = useState(false);
@@ -92,6 +114,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
       <section className="felt" style={{ '--hold': `${hold}ms`, '--fly': `${fly}ms`, '--arrive': `${Math.min(fly, 500) * 0.7}ms` }}>
         {seats.map((p, s) => (
           <div key={s} className={`seat ${place(s)} ${view.turn === s ? 'turn' : ''}`}>
+            {chatBubbles[p.userId] && <div className={`seat-chat-bubble ${chatBubbles[p.userId].kind === 'reaction' ? 'reaction' : ''}`} role="status">{chatBubbles[p.userId].body}</div>}
             <div>
               {p.avatar} <b>{p.name}</b> {view.dealer === s && <span className="badge">D</span>}
               {p.bot ? <small> BOT</small> : <i className={p.online === false ? 'dot off' : 'dot'} />}
@@ -125,7 +148,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
 
       <Panel view={view} onAction={onAction} names={names} />
       {matchId && userId && <VoiceRoom matchId={matchId} userId={userId} />}
-      {matchId && userId && <MatchChat matchId={matchId} userId={userId} username={seats.find((s) => s.userId === userId)?.name} />}
+      {matchId && userId && <MatchChat matchId={matchId} userId={userId} username={seats.find((s) => s.userId === userId)?.name} onBubble={showChatBubble} />}
 
       {view.reservedPreview && (
         <div className="reserved">
