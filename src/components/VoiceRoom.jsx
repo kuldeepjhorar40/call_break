@@ -7,6 +7,7 @@ export default function VoiceRoom({ matchId, userId }) {
   const [status,setStatus]=useState('Voice off');
   const [muted,setMuted]=useState(false);
   const [peerIds,setPeerIds]=useState([]);
+  const [remoteStreams,setRemoteStreams]=useState({});
   const peers=useRef(new Map());
   const streamRef=useRef(null);
   const channelRef=useRef(null);
@@ -22,10 +23,7 @@ export default function VoiceRoom({ matchId, userId }) {
       const pc=new RTCPeerConnection({iceServers:ICE});
       streamRef.current?.getTracks().forEach(track=>pc.addTrack(track,streamRef.current));
       pc.onicecandidate=e=>{if(e.candidate)send('signal',{to:peerId,kind:'candidate',candidate:e.candidate});};
-      pc.ontrack=e=>{
-        const audio=audioRef.current.get(peerId);
-        if(audio)audio.srcObject=e.streams[0];
-      };
+      pc.ontrack=e=>setRemoteStreams(old=>({...old,[peerId]:e.streams[0]}));
       pc.onconnectionstatechange=()=>{
         if(pc.connectionState==='connected')setStatus('Voice connected');
         if(['failed','disconnected','closed'].includes(pc.connectionState))setStatus('Reconnecting voice…');
@@ -80,10 +78,12 @@ export default function VoiceRoom({ matchId, userId }) {
       alive=false;
       if(channel) supabase.removeChannel(channel);
       channelRef.current=null;
-      peers.current.forEach(pc=>pc.close());peers.current.clear();setPeerIds([]);
+      peers.current.forEach(pc=>pc.close());peers.current.clear();setPeerIds([]);setRemoteStreams({});
       streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;
     };
   },[enabled,matchId,userId]);
+
+  useEffect(()=>{Object.entries(remoteStreams).forEach(([id,stream])=>{const audio=audioRef.current.get(id);if(audio&&audio.srcObject!==stream)audio.srcObject=stream;});},[remoteStreams,peerIds]);
 
   const toggleMute=()=>{const next=!muted;setMuted(next);streamRef.current?.getAudioTracks().forEach(t=>t.enabled=!next);};
   return <section className="voice-room">
@@ -94,7 +94,7 @@ export default function VoiceRoom({ matchId, userId }) {
         <button onClick={()=>setEnabled(false)}>Leave voice</button>
       </>}
     </div>
-    {peerIds.map(id=><audio key={id} autoPlay ref={node=>{if(node){audioRef.current.set(id,node);}else audioRef.current.delete(id);}} />)}
+    {peerIds.map(id=><audio key={id} autoPlay playsInline ref={node=>{if(node){audioRef.current.set(id,node);if(remoteStreams[id])node.srcObject=remoteStreams[id];}else audioRef.current.delete(id);}} />)}
     <small className="muted">Beta · Uses peer-to-peer WebRTC and browser microphone permission. Network restrictions may prevent some connections.</small>
   </section>;
 }
