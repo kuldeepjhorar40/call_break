@@ -20,12 +20,19 @@ export function legalCards(hand, trick, trump) {
   }
 
   const trumps = hand.filter((c) => suitOf(c) === trump);
-  if (trumps.length > 0) {
-    const over = trumps.filter((c) => rankValue(c) > highest(trick, trump));
-    return over.length > 0 ? over : trumps;
+  if (trumps.length === 0) return [...hand];
+
+  // If another player has already trumped the lead suit, overtrump only
+  // when we can beat the highest trump currently on the table.
+  // If we cannot overtrump, we may discard any card instead of wasting
+  // a lower trump. If no trump has been played yet, trumping is mandatory.
+  const highestTrump = highest(trick, trump);
+  if (highestTrump > 0) {
+    const overtrumps = trumps.filter((c) => rankValue(c) > highestTrump);
+    return overtrumps.length > 0 ? overtrumps : [...hand];
   }
 
-  return [...hand];
+  return trumps;
 }
 
 export function trickWinner(trick, trump) {
