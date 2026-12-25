@@ -6,6 +6,7 @@ export default function VoiceRoom({ matchId, userId }) {
   const [enabled,setEnabled]=useState(false);
   const [status,setStatus]=useState('Voice off');
   const [muted,setMuted]=useState(false);
+  const [peerIds,setPeerIds]=useState([]);
   const peers=useRef(new Map());
   const streamRef=useRef(null);
   const channelRef=useRef(null);
@@ -30,6 +31,7 @@ export default function VoiceRoom({ matchId, userId }) {
         if(['failed','disconnected','closed'].includes(pc.connectionState))setStatus('Reconnecting voice…');
       };
       peers.current.set(peerId,pc);
+      setPeerIds(ids=>ids.includes(peerId)?ids:[...ids,peerId]);
       return pc;
     };
     const connect=async()=>{
@@ -78,7 +80,7 @@ export default function VoiceRoom({ matchId, userId }) {
       alive=false;
       if(channel) supabase.removeChannel(channel);
       channelRef.current=null;
-      peers.current.forEach(pc=>pc.close());peers.current.clear();
+      peers.current.forEach(pc=>pc.close());peers.current.clear();setPeerIds([]);
       streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;
     };
   },[enabled,matchId,userId]);
@@ -92,7 +94,7 @@ export default function VoiceRoom({ matchId, userId }) {
         <button onClick={()=>setEnabled(false)}>Leave voice</button>
       </>}
     </div>
-    {[...peers.current.keys()].map(id=><audio key={id} autoPlay ref={node=>{if(node){audioRef.current.set(id,node);}else audioRef.current.delete(id);}} />)}
+    {peerIds.map(id=><audio key={id} autoPlay ref={node=>{if(node){audioRef.current.set(id,node);}else audioRef.current.delete(id);}} />)}
     <small className="muted">Beta · Uses peer-to-peer WebRTC and browser microphone permission. Network restrictions may prevent some connections.</small>
   </section>;
 }
