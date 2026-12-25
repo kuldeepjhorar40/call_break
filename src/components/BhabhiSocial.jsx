@@ -20,6 +20,7 @@ function DirectChat({ userId, friend }) {
   const [draft, setDraft] = useState('');
   const [status, setStatus] = useState('Connecting chat…');
   const [sending, setSending] = useState(false);
+  const channelRef = useRef(null);
   const pair = [userId, friend.id].sort().join('-');
   const channelName = `bhabhi-chat-${pair}`;
 
@@ -46,8 +47,8 @@ function DirectChat({ userId, friend }) {
     const clean = body.trim().slice(0, 240);
     if (!clean || sending) return;
     setSending(true);
-    const channel = supabase.channel(channelName, { config: { broadcast: { self: false, ack: true } } });
-    // Reuse the subscribed channel where possible via the shared topic.
+    const channel = channelRef.current;
+    if (!channel) { setStatus('Chat is connecting — try again shortly'); setSending(false); return; }
     const payload = { id: crypto.randomUUID(), from: userId, username: 'You', body: clean, kind, time: new Date().toISOString() };
     const result = await channel.send({ type: 'broadcast', event: 'message', payload });
     if (result === 'ok') {
