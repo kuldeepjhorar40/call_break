@@ -94,7 +94,7 @@ function resolveCleanTrick(game, random = Math.random) {
   const base = { ...game, trick: [], discard, lastTrick, lastWinner: winner, announcement: '', resolving: false };
 
   // The last-card trap: with two players left, the high last card does not get away.
-  if (activeBefore.length === 2 && empty.length === 1 && empty[0] === winner) {
+  if (activeBefore.length === 2 && empty.length === 2) return endGame({ ...base, out: [...base.out, ...empty] }, []);\n\n  if (activeBefore.length === 2 && empty.length === 1 && empty[0] === winner) {
     const other = activeBefore.find((seat) => seat !== winner);
     if (game.hands[other].length === 0) return endGame({ ...base, out: [...game.out, ...empty] }, []);
     const hand = [...game.hands[other]];
