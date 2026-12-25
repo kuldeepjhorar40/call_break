@@ -16,7 +16,7 @@ const state = (overrides = {}) => ({
 test('opening trick requires A spades and off-suit discards are dead cards, not a Thulla', () => {
   const game = state({
     firstTrick: true,
-    hands: [['AS', '2H'], ['KS', 'AH'], ['3D'], ['JS', '4C']],
+    hands: [['AS', '2H'], ['KS', 'AH'], ['3D', '4D'], ['JS', '4C']],
   });
   assert.deepEqual(legalCards(game, 0), ['AS']);
   let next = playBhabhiCard(game, 0, 'AS');
@@ -42,7 +42,7 @@ test('a Thulla ends the trick immediately and the highest led-suit player picks 
   next = playBhabhiCard(next, 2, '2C');
   assert.equal(next.trick.length, 0);
   assert.equal(next.turn, 1);
-  assert.deepEqual(next.hands[1], ['KH', '10H', '2C']);
+  assert.deepEqual(next.hands[1], ['10H', 'KH', '2C']);
   assert.equal(next.out.includes(0), true);
   assert.equal(next.out.includes(2), true);
   assert.deepEqual(next.hands[3], ['AS', '4D']);
