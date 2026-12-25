@@ -61,11 +61,12 @@ function playCard(game, seat, card) {
   const hands = game.hands.map((hand) => [...hand]);
   hands[seat] = hands[seat].filter((item) => item !== card);
   const trick = [...game.trick, { seat, card }];
+  const out = hands[seat].length === 0 && !game.out.includes(seat) ? [...game.out, seat] : game.out;
   const isKaat = trick.length > 1 && suit(card) !== suit(trick[0].card);
   const announcement = isKaat ? cardAnnouncement(card) : '';
   return {
-    ...game, hands, trick, firstLead: false,
-    turn: trick.length === 4 ? seat : nextActive(seat, game.out),
+    ...game, hands, trick, out, firstLead: false,
+    turn: trick.length === 4 ? seat : nextActive(seat, out),
     resolving: trick.length === 4,
     announcement,
     lastKaat: isKaat ? announcement : game.lastKaat,
