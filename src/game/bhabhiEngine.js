@@ -47,6 +47,7 @@ export function createBhabhiGame(random = Math.random) {
 export function legalCards(game, seat) {
   if (game.done || game.out.includes(seat) || game.turn !== seat || game.resolving) return [];
   const hand = game.hands[seat] || [];
+  if (game.forcedLead?.seat === seat && hand.includes(game.forcedLead.card)) return [game.forcedLead.card];
   if (!game.trick.length && game.firstTrick && game.trick.length === 0 && game.leader === seat && game.discard.length === 0) {
     // The opening card is compulsory only for the player holding A♠.
     if (hand.includes('AS')) return ['AS'];
@@ -105,7 +106,7 @@ function resolveCleanTrick(game, random = Math.random) {
     const remaining = [0, 1, 2, 3].filter((seat) => !out.includes(seat));
     if (remaining.length <= 1) return endGame({ ...base, hands, out }, remaining);
     return {
-      ...base, hands, out, turn: winner, leader: winner,
+      ...base, hands, out, forcedLead: { seat: winner, card: picked }, turn: winner, leader: winner,
       log: `${NAMES[winner]} ka last card sabse bada tha — opponent ke haath se random ${picked} nikla. Ab isi se agla lead!`,
       announcement: 'Last card trap! Random patta nikla.',
     };
