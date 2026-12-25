@@ -651,3 +651,138 @@ button:focus-visible,input:focus-visible { outline:3px solid #fff0b0; outline-of
 .voice-room > div:first-child { display:flex; flex-direction:column; gap:4px; }
 .voice-room small { font-size:.75rem; opacity:.8; }
 @media(max-width:620px){.ludo-status{grid-template-columns:repeat(2,minmax(0,1fr));}.bhabhi-card{width:42px;height:62px;}.mini-game-page .bar{flex-wrap:wrap;}}
+
+
+/* MOBILE-FIRST GAME + AD LAYOUT FIX */
+@media (max-width: 1050px) {
+  html, body, #root { width:100%; min-width:0; overflow-x:hidden; }
+  .site-layout {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    min-height:0;
+    margin:0;
+    padding:0 10px;
+    gap:12px;
+  }
+  .site-content { order:1; width:100%; min-width:0; }
+  .site-content > .page,
+  .site-content > .table-page {
+    width:100%;
+    max-width:760px;
+    min-height:0;
+    margin:0 auto;
+    padding:10px 4px 18px;
+  }
+  .ad-rail-left { display:none !important; }
+  .ad-rail-right {
+    display:block;
+    order:2;
+    position:static;
+    width:100%;
+    max-width:560px;
+    min-height:0;
+    margin:4px auto 18px;
+    padding:8px;
+  }
+  .ad-rail-right .ad-rail-inner {
+    min-height:110px;
+    display:grid;
+    grid-template-columns:1fr;
+    justify-items:center;
+    gap:5px;
+    padding:8px;
+  }
+  .ad-rail-right .adsbygoogle {
+    min-height:90px !important;
+    max-width:100%;
+  }
+
+  .table-page .bar {
+    display:grid;
+    grid-template-columns:auto 1fr 1fr auto;
+    align-items:center;
+    gap:5px;
+    font-size:clamp(.68rem,2.7vw,.82rem);
+  }
+  .table-page .bar > * { min-width:0; text-align:center; white-space:nowrap; }
+  .table-page .bar button { padding:6px 9px; min-height:38px; margin:0; }
+  .speeds {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    margin:8px 0;
+  }
+  .speeds button {
+    min-width:0;
+    width:100%;
+    min-height:40px;
+    margin:0;
+    padding:6px 3px;
+    font-size:clamp(.68rem,2.8vw,.82rem);
+  }
+  .felt {
+    width:100%;
+    height:clamp(250px,72vw,360px);
+    margin:8px 0 10px;
+    border-width:5px;
+    border-radius:34% / 25%;
+  }
+  .seat {
+    max-width:30%;
+    padding:4px 5px;
+    font-size:clamp(.62rem,2.7vw,.78rem);
+  }
+  .seat .score { font-size:1rem; }
+  .middle { right:8px; bottom:58px; font-size:.72rem; }
+  .played { transform:translate(var(--px),var(--py)) rotate(var(--turn)) scale(.86); }
+  .panel { padding:8px 2px; }
+  .panel .row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .panel .row button { min-width:0; margin:0; padding:8px 4px; }
+  .panel > button.big { width:100%; max-width:360px; }
+  .match-chat { margin:8px 0 12px; }
+  .match-chat-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .match-chat-tools {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:6px;
+    margin-top:6px;
+  }
+  .match-chat-tools button {
+    min-width:0;
+    min-height:42px;
+    margin:0;
+    padding:6px 3px;
+    font-size:clamp(.72rem,3vw,.9rem);
+    white-space:normal;
+  }
+  .match-chat-tools button:nth-child(n+7) {
+    grid-column:span 3;
+  }
+  .hand { width:100%; overflow:visible; padding:8px 0 18px; }
+  .fan { width:100%; justify-content:center; margin-top:8px; }
+  .fan .card { --w:clamp(39px,12.8vw,54px); margin-left:calc(var(--w) * -.19); }
+  .fan .card:first-child { margin-left:0; }
+  .card .corner { top:3px; left:3px; min-width:20px; padding:2px; }
+  .card .corner b { font-size:1rem; }
+  .card .corner i { font-size:.82rem; }
+  .card .pip { width:29px; height:29px; font-size:1.5rem; margin:12px 0 0 5px; }
+  .reserved { flex-wrap:wrap; text-align:center; }
+}
+
+@media (max-width: 390px) {
+  .site-layout { padding-inline:7px; }
+  .table-page .bar { grid-template-columns:auto 1fr 1fr; }
+  .table-page .bar > :last-child { grid-column:1 / -1; }
+  .felt { height:260px; }
+  .seat { max-width:31%; }
+  .fan .card { --w:clamp(36px,12vw,46px); }
+  .match-chat-tools button:nth-child(n+7) { font-size:.76rem; }
+}
+
+@media (min-width: 621px) and (max-width: 1050px) {
+  .site-layout { padding-inline:16px; }
+  .table-page .bar { font-size:.9rem; }
+  .fan .card { --w:clamp(48px,8vw,64px); }
+}
