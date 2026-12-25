@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Table from '../components/Table.jsx';
 import { createMatch, playAction, startNextRound, clientView, MATCH_LENGTHS } from '../game/match.js';
 import { viewFor } from '../game/view.js';
 import { chooseAction } from '../ai/bot.js';
+import { recordRoundLearning } from '../ai/learning.js';
 
 const SEATS = [
   { name: 'You', avatar: '🙂', bot: false },
@@ -15,6 +16,13 @@ export default function Offline({ onExit }) {
   const [rounds, setRounds] = useState(7);
   const [difficulty, setDifficulty] = useState('normal');
   const [match, setMatch] = useState(null);
+  const learnedRounds = useRef(0);
+
+  useEffect(() => {
+    if (!match?.history?.length) return;
+    for (const row of match.history.slice(learnedRounds.current)) recordRoundLearning(row);
+    learnedRounds.current = match.history.length;
+  }, [match?.history]);
 
   useEffect(() => {
     if (!match || match.round.phase === 'complete') return;
