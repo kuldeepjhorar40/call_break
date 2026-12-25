@@ -8,6 +8,7 @@ import { useMute } from '../audio/sound.js';
 import { formatScore } from '../game/scoring/scoring.js';
 import { rankValue, suitOf } from '../game/deck/deck.js';
 import MatchChat from './MatchChat.jsx';
+import VoiceRoom from './VoiceRoom.jsx';
 
 // Hand as one or two fanned rows; the angle and drop grow away from the middle.
 const fanRows = (cards) => {
@@ -123,6 +124,7 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
       </section>
 
       <Panel view={view} onAction={onAction} names={names} />
+      {matchId && userId && <VoiceRoom matchId={matchId} userId={userId} />}
       {matchId && userId && <MatchChat matchId={matchId} userId={userId} username={seats.find((s) => s.userId === userId)?.name} />}
 
       {view.reservedPreview && (
