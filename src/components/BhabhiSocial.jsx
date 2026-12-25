@@ -29,7 +29,8 @@ function DirectChat({ userId, friend }) {
     const channel = supabase.channel(channelName, {
       config: { broadcast: { self: false, ack: true }, presence: { key: userId } },
     });
-    channelRef.current = channel;\n    channel.on('broadcast', { event: 'message' }, ({ payload }) => {
+    channelRef.current = channel;
+    channel.on('broadcast', { event: 'message' }, ({ payload }) => {
       if (!live || !payload?.body) return;
       setMessages((old) => [...old.slice(-49), payload]);
     });
