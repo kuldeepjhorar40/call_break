@@ -124,7 +124,7 @@ test('in the last two, the random picked card is led and normal follow-suit stil
   game = playBhabhiCard(game, 0, '3H');
   assert.deepEqual(legalCards(game, 1), ['4D'], 'a player without hearts may cut with any card');
   game = playBhabhiCard(game, 1, '4D');
-  assert.equal(game.turn, 0);
+  assert.equal(game.loser, 0, 'the player who led the drawn heart picks up the Thulla pile and is left holding cards');
   assert.equal(game.hands[0].length, 2, 'the player who led the drawn heart picks up the Thulla pile');
   assert.equal(game.out.includes(1), true, 'opponent got away after using their last card');
 });
