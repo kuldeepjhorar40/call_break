@@ -32,7 +32,7 @@ function chooseCard(view) {
   const seen = new Set([...view.completedTricks.flatMap((t) => t.cards), ...trick].map((p) => p.card));
   view.hand.forEach((c) => seen.add(c));
   const unseen = createDeck().filter((c) => !seen.has(c));
-  // Learn void suits from each opponent's public failure to follow the led suit.
+  // Learn void suits from opponents' public failure to follow the led suit.
   const voidSuits = Array.from({ length: 4 }, () => new Set());
   for (const past of [...view.completedTricks, { cards: trick }]) {
     const lead = past.cards?.[0] ? suitOf(past.cards[0].card) : null;
@@ -41,13 +41,7 @@ function chooseCard(view) {
       if (suitOf(play.card) !== lead) voidSuits[play.seat].add(lead);
     }
   }
-  const isBoss = (c) => {
-    const higherUnseen = unseen.filter((u) => suitOf(u) === suitOf(c) && rankValue(u) > rankValue(c));
-    return higherUnseen.every((u) => {
-      const possibleHolders = [0, 1, 2, 3].filter((other) => other !== seat && !voidSuits[other].has(suitOf(c)));
-      return possibleHolders.length === 0;
-    });
-  };
+  const isBoss = (c) => !unseen.some((u) => suitOf(u) === suitOf(c) && rankValue(u) > rankValue(c));
   const target = special ? (special.seat === seat ? special.bid : 2) : view.finalBids[seat];
   const needMore = view.tricksWon[seat] < target;
   const tricksLeft = Math.max(0, 13 - view.completedTricks.length);
@@ -60,10 +54,11 @@ function chooseCard(view) {
     const highCardCost = rank >= 12 ? (14 - rank) * 0.7 : 0;
     const suitLength = view.hand.filter((c) => suitOf(c) === suit).length;
     const shortSuitBonus = suitLength === 1 ? 1.5 : 0;
+    const voidRisk = trick.length === 0 && suit !== trump ? voidSuits.filter((v, i) => i !== seat && v.has(suit)).length * 1.2 : 0;
     const winningValue = winsNow ? (needMore ? 18 : 3) : (needMore ? -5 : 1);
     const wastePenalty = winsNow && !needMore ? rank * 0.45 : 0;
     const trumpPenalty = trumpCost * (tricksLeft > 2 ? 0.7 : 0.25);
-    return winningValue + bossBonus + shortSuitBonus - highCardCost - wastePenalty - trumpPenalty;
+    return winningValue + bossBonus + shortSuitBonus - highCardCost - wastePenalty - trumpPenalty - voidRisk;
   };
   return [...cards].sort((a, b) => score(b) - score(a))[0] ?? lowest(cards, trump);
 }
