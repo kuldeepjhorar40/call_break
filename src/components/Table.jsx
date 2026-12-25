@@ -151,6 +151,16 @@ export default function Table({ view, seats, onAction, onExit, resultButtons, ba
       {showResults && view.phase === 'complete' && (
         <Results view={view} names={names}>{resultButtons}</Results>
       )}
+
+      <aside className="ad-rail" aria-label="Advertisement">
+        <div className="ad-rail-inner">
+          <div className="ad-rail-label">ADVERTISEMENT</div>
+          <div className="ad-rail-art" aria-hidden="true">♠ ♥ ♣ ♦</div>
+          <b>Support Call Break Nine</b>
+          <p>Sponsored space</p>
+          <small>Ads stay here — never over your cards or during a trick.</small>
+        </div>
+      </aside>
     </main>
   );
 }
