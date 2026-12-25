@@ -60,20 +60,29 @@ export default function MatchChat({ matchId, userId, username }) {
 
   const send = async (body, kind = 'message') => {
     const clean = String(body || '').trim().slice(0, 240);
-    if (!clean || sending || !supabase) return;
+    if (!clean || sending) return;
+    if (!supabase) { setError('Chat is not connected: Supabase client is missing.'); return; }
+    if (!matchId || !userId) { setError('Chat cannot send: match or signed-in player ID is missing.'); return; }
     setSending(true);
     setError('');
     try {
-      const { data, error: insertError } = await supabase.from('match_messages').insert({
-        match_id: matchId, user_id: userId, username: username || 'Player', kind, body: clean,
-      }).select('id, user_id, username, kind, body, created_at').single();
-      if (insertError) setError('Send failed: ' + insertError.message);
-      else {
-        mergeMessages([data]);
-        if (kind === 'message') setDraft('');
-      }
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData?.user) throw new Error('Your session expired. Sign in again.');
+      if (authData.user.id !== userId) throw new Error('Player session mismatch. Refresh the game and sign in again.');
+      const safeName = String(username || 'Player').trim().slice(0, 32) || 'Player';
+      // Do not request INSERT ... RETURNING. The insert policy is authoritative;
+      // fetching the row separately avoids a failed RETURNING/SELECT being
+      // mistaken for a failed message write.
+      const { error: insertError } = await supabase.from('match_messages').insert({
+        match_id: matchId, user_id: authData.user.id, username: safeName, kind, body: clean,
+      });
+      if (insertError) throw insertError;
+      if (kind === 'message') setDraft('');
+      await loadMessages();
+      setError('');
     } catch (sendError) {
-      setError('Send failed: ' + (sendError?.message || 'Network error'));
+      console.error('Match chat send failed:', sendError);
+      setError('Message not sent: ' + (sendError?.message || sendError?.code || 'Network error'));
     } finally {
       setSending(false);
     }
@@ -85,6 +94,7 @@ export default function MatchChat({ matchId, userId, username }) {
         <b>💬 Table chat</b>
         <button type="button" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Hide chat' : `Open chat · ${messages.length}`}</button>
       </div>
+      {error && <small className="error" role="alert">{error}</small>}
       {expanded && <>
         <div className="match-chat-tools">
           <button type="button" className={emojiOpen ? 'gold' : ''} onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen}>😊 Emoji</button>
@@ -105,7 +115,6 @@ export default function MatchChat({ matchId, userId, username }) {
           <input aria-label="Write a match message" maxLength={240} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type a message…" />
           <button className="gold" disabled={!draft.trim() || sending}>Send</button>
         </form>
-        {error && <small className="error">{error}</small>}
       </>}
     </section>
   );
