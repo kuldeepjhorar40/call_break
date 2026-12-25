@@ -15,6 +15,8 @@ function play(g,seat,card){
   const remaining=[0,1,2,3].filter(i=>!next.out.includes(i));
   next.done=remaining.length===1;
   next.turn=win;
+  while(next.out.includes(next.turn))next.turn=(next.turn+1)%4;
+  next.leader=next.turn;
   next.log=next.done?(remaining[0]===0?'You are Bhabhi! Last player holding cards.':NAMES[remaining[0]]+' is Bhabhi!'):(NAMES[win]+' won the trick and leads.');
  } else {
   next.turn=(seat+1)%4;
